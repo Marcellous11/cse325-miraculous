@@ -1,4 +1,4 @@
-# TheSevens
+# Miraculous
 
 - [Trello Board](https://trello.com/b/a7poD6Dy/net-application)
 
