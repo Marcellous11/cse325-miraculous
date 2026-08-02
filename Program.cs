@@ -2,6 +2,12 @@ using Microsoft.EntityFrameworkCore;
 using TheSevens.Components;
 using TheSevens.Data;
 
+// Load variables from a local .env file if it exists (ignored in production).
+if (File.Exists(".env"))
+{
+    DotNetEnv.Env.Load();
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Listen on the port Render provides (falls back to 8080 for local runs).
@@ -12,21 +18,18 @@ builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// On Render the connection comes from DATABASE_URL, locally from appsettings.
-string connectionString;
+// Connection comes from DATABASE_URL (.env locally, env variable on Render).
 var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
-if (databaseUrl != null)
+if (databaseUrl == null)
 {
-    // Convert Render's postgres://user:pass@host:port/db URL to Npgsql format.
-    var uri = new Uri(databaseUrl);
-    var userParts = uri.UserInfo.Split(':');
-    var dbPort = uri.Port == -1 ? 5432 : uri.Port;
-    connectionString = $"Host={uri.Host};Port={dbPort};Database={uri.AbsolutePath.TrimStart('/')};Username={userParts[0]};Password={userParts[1]};SSL Mode=Require;Trust Server Certificate=true";
+    throw new Exception("DATABASE_URL is not set.");
 }
-else
-{
-    connectionString = builder.Configuration.GetConnectionString("Postgres")!;
-}
+
+// Convert Render's postgres://user:pass@host:port/db URL to Npgsql format.
+var uri = new Uri(databaseUrl);
+var userParts = uri.UserInfo.Split(':');
+var dbPort = uri.Port == -1 ? 5432 : uri.Port;
+var connectionString = $"Host={uri.Host};Port={dbPort};Database={uri.AbsolutePath.TrimStart('/')};Username={userParts[0]};Password={userParts[1]};SSL Mode=Require;Trust Server Certificate=true";
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
