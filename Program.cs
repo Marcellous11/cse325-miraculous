@@ -10,9 +10,12 @@ if (File.Exists(".env"))
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Listen on the port Render provides (falls back to 8080 for local runs).
-var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+// If Render provides a port, listen on it; otherwise use the launchSettings or default URL.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -20,19 +23,23 @@ builder.Services.AddRazorComponents()
 
 // Connection comes from DATABASE_URL (.env locally, env variable on Render).
 var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
-if (databaseUrl == null)
+if (string.IsNullOrWhiteSpace(databaseUrl))
 {
-    throw new Exception("DATABASE_URL is not set.");
+    // Temporary local fallback so the app can start while you work on UI.
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseInMemoryDatabase("DevDb"));
 }
+else
+{
+    // Convert Render's postgres://user:pass@host:port/db URL to Npgsql format.
+    var uri = new Uri(databaseUrl);
+    var userParts = uri.UserInfo.Split(':');
+    var dbPort = uri.Port == -1 ? 5432 : uri.Port;
+    var connectionString = $"Host={uri.Host};Port={dbPort};Database={uri.AbsolutePath.TrimStart('/')};Username={userParts[0]};Password={userParts[1]};SSL Mode=Require;Trust Server Certificate=true";
 
-// Convert Render's postgres://user:pass@host:port/db URL to Npgsql format.
-var uri = new Uri(databaseUrl);
-var userParts = uri.UserInfo.Split(':');
-var dbPort = uri.Port == -1 ? 5432 : uri.Port;
-var connectionString = $"Host={uri.Host};Port={dbPort};Database={uri.AbsolutePath.TrimStart('/')};Username={userParts[0]};Password={userParts[1]};SSL Mode=Require;Trust Server Certificate=true";
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseNpgsql(connectionString));
+}
 
 var app = builder.Build();
 
