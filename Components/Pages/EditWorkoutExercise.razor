@@ -1,0 +1,43 @@
+@page "/myworkout/edit/{Id:int}"
+@rendermode InteractiveServer
+@using TheSevens.Data
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+<h1>Edit Exercise</h1>
+
+@if (item != null)
+{
+    <p>Exercise: @item.Exercise.Name</p>
+
+    <p>
+        <label>Reps:</label>
+        <input type="number" @bind="item.Reps" />
+    </p>
+    <p>
+        <label>Sets:</label>
+        <input type="number" @bind="item.Sets" />
+    </p>
+
+    <button @onclick="Save">Save</button>
+    <a href="/myworkout">Cancel</a>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private WorkoutExercise? item;
+
+    protected override void OnInitialized()
+    {
+        item = Db.WorkoutExercises.Include(i => i.Exercise).FirstOrDefault(i => i.Id == Id);
+    }
+
+    private void Save()
+    {
+        Db.SaveChanges();
+        Nav.NavigateTo("/myworkout");
+    }
+}

@@ -1,0 +1,37 @@
+@page "/history"
+@using TheSevens.Data
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+
+<h1>History</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Exercise</th>
+            <th>Reps</th>
+            <th>Sets</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var log in logs)
+        {
+            <tr>
+                <td>@log.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@log.Exercise.Name</td>
+                <td>@log.Reps</td>
+                <td>@log.Sets</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<ExerciseLog> logs = new List<ExerciseLog>();
+
+    protected override void OnInitialized()
+    {
+        logs = Db.ExerciseLogs.Include(l => l.Exercise).OrderByDescending(l => l.Date).ToList();
+    }
+}

@@ -1,0 +1,71 @@
+@page "/exercises"
+@rendermode InteractiveServer
+@using TheSevens.Data
+@inject AppDbContext Db
+
+<h1>All Exercises</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Exercise</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var exercise in exercises)
+        {
+            <tr>
+                <td>@exercise.Name</td>
+                <td>
+                    @if (addingId == exercise.Id)
+                    {
+                        <label>Reps:</label>
+                        <input type="number" @bind="reps" style="width: 60px" />
+                        <label>Sets:</label>
+                        <input type="number" @bind="sets" style="width: 60px" />
+                        <button @onclick="() => AddToWorkout(exercise.Id)">Add</button>
+                    }
+                    else
+                    {
+                        <button @onclick="() => StartAdding(exercise.Id)">+</button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a href="/myworkout">Go to My Workout</a>
+
+@code {
+    private List<Exercise> exercises = new List<Exercise>();
+    private int? addingId;
+    private int reps = 10;
+    private int sets = 3;
+
+    protected override void OnInitialized()
+    {
+        exercises = Db.Exercises.ToList();
+    }
+
+    private void StartAdding(int exerciseId)
+    {
+        addingId = exerciseId;
+        reps = 10;
+        sets = 3;
+    }
+
+    private void AddToWorkout(int exerciseId)
+    {
+        var item = new WorkoutExercise
+        {
+            ExerciseId = exerciseId,
+            Reps = reps,
+            Sets = sets
+        };
+        Db.WorkoutExercises.Add(item);
+        Db.SaveChanges();
+        addingId = null;
+    }
+}
