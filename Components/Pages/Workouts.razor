@@ -1,22 +1,288 @@
 @page "/workouts"
+@rendermode InteractiveServer
+@using Microsoft.EntityFrameworkCore
 @using TheSevens.Data
 @inject AppDbContext Db
 
-<h1>Workouts</h1>
+<PageTitle>Workouts</PageTitle>
 
-<ul>
-    @foreach (var workout in workouts)
+<div class="workouts-page">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Absolutely Miraculous Workouts</p>
+            <h1>Workout Library</h1>
+            <p class="page-description">
+                Browse all workouts and view their modules, duration,
+                and estimated calories burned.
+            </p>
+        </div>
+    </header>
+
+    @if (isLoading)
     {
-        <li>@workout.Name</li>
+        <div class="loading-message">
+            Loading workouts...
+        </div>
     }
-</ul>
+    else
+    {
+        <section class="summary-grid"
+                 aria-label="Workout summary">
+
+            <article class="summary-card">
+                <span class="summary-label">
+                    Total Workouts
+                </span>
+
+                <strong class="summary-value">
+                    @workouts.Count
+                </strong>
+            </article>
+
+            <article class="summary-card">
+                <span class="summary-label">
+                    Total Duration
+                </span>
+
+                <strong class="summary-value">
+                    @TotalDuration minutes
+                </strong>
+            </article>
+
+            <article class="summary-card">
+                <span class="summary-label">
+                    Total Calories
+                </span>
+
+                <strong class="summary-value">
+                    @TotalCalories kcal
+                </strong>
+            </article>
+        </section>
+
+        <section class="filter-panel"
+                 aria-label="Workout filters">
+
+            <div class="filter-field search-field">
+                <label for="workout-search">
+                    Search workouts
+                </label>
+
+                <input id="workout-search"
+                       type="search"
+                       class="form-control"
+                       placeholder="Search by workout name..."
+                       @bind="searchText"
+                       @bind:event="oninput" />
+            </div>
+
+            <div class="filter-field">
+                <label for="module-filter">
+                    Module
+                </label>
+
+                <select id="module-filter"
+                        class="form-select"
+                        @bind="selectedModule">
+
+                    <option value="">
+                        All Modules
+                    </option>
+
+                    @foreach (var module in Modules)
+                    {
+                        <option value="@module">
+                            @module
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        @onclick="ClearFilters">
+                    Clear Filters
+                </button>
+            </div>
+        </section>
+
+        <div class="results-summary">
+            Showing
+            <strong>@FilteredWorkouts.Count</strong>
+            of
+            <strong>@workouts.Count</strong>
+            workouts
+        </div>
+
+        @if (FilteredWorkouts.Count == 0)
+        {
+            <section class="empty-state">
+                <h2>No workouts found</h2>
+
+                <p>
+                    Try another workout name or select a
+                    different module.
+                </p>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        @onclick="ClearFilters">
+                    Show All Workouts
+                </button>
+            </section>
+        }
+        else
+        {
+            <section class="workout-card-grid"
+                     aria-label="Workout list">
+
+                @foreach (var workout in FilteredWorkouts)
+                {
+                    <article class="workout-card">
+                        <div class="workout-card-header">
+                            <div>
+                                <span class="module-badge">
+                                    @workout.Module
+                                </span>
+
+                                <h2>@workout.Name</h2>
+                            </div>
+                        </div>
+
+                        <div class="workout-details">
+                            <div class="detail-item">
+                                <span class="detail-label">
+                                    Duration
+                                </span>
+
+                                <strong>
+                                    @workout.DurationMinutes minutes
+                                </strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="detail-label">
+                                    Calories Burned
+                                </span>
+
+                                <strong>
+                                    @workout.CaloriesBurned kcal
+                                </strong>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </section>
+
+            <section class="workout-table-section">
+                <h2>All Workout Details</h2>
+
+                <div class="table-responsive">
+                    <table class="table workout-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">
+                                    Workout Name
+                                </th>
+
+                                <th scope="col">
+                                    Module
+                                </th>
+
+                                <th scope="col">
+                                    Duration
+                                </th>
+
+                                <th scope="col">
+                                    Calories Burned
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var workout in FilteredWorkouts)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            @workout.Name
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        @workout.Module
+                                    </td>
+
+                                    <td>
+                                        @workout.DurationMinutes min
+                                    </td>
+
+                                    <td>
+                                        @workout.CaloriesBurned kcal
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+    }
+</div>
 
 @code {
-    private List<Workout> workouts = new List<Workout>();
+    private List<Workout> workouts = new();
 
-    protected override void OnInitialized()
+    private string searchText = string.Empty;
+
+    private string selectedModule = string.Empty;
+
+    private bool isLoading = true;
+
+    private List<string> Modules =>
+        workouts
+            .Where(workout =>
+                !string.IsNullOrWhiteSpace(workout.Module))
+            .Select(workout => workout.Module)
+            .Distinct()
+            .OrderBy(module => module)
+            .ToList();
+
+    private List<Workout> FilteredWorkouts =>
+        workouts
+            .Where(workout =>
+                string.IsNullOrWhiteSpace(searchText) ||
+                workout.Name.Contains(
+                    searchText,
+                    StringComparison.OrdinalIgnoreCase))
+            .Where(workout =>
+                string.IsNullOrWhiteSpace(selectedModule) ||
+                workout.Module == selectedModule)
+            .OrderBy(workout => workout.Name)
+            .ToList();
+
+    private int TotalDuration =>
+        workouts.Sum(workout =>
+            workout.DurationMinutes);
+
+    private int TotalCalories =>
+        workouts.Sum(workout =>
+            workout.CaloriesBurned);
+
+    protected override async Task OnInitializedAsync()
     {
-        // Read all workouts from the database
-        workouts = Db.Workouts.ToList();
+        workouts = await Db.Workouts
+            .AsNoTracking()
+            .OrderBy(workout => workout.Name)
+            .ToListAsync();
+
+        isLoading = false;
+    }
+
+    private void ClearFilters()
+    {
+        searchText = string.Empty;
+        selectedModule = string.Empty;
     }
 }

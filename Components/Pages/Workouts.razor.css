@@ -1,0 +1,273 @@
+.workouts-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem 0 3rem;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    border-radius: 18px;
+    background:
+        linear-gradient(
+            135deg,
+            #16324f,
+            #24527a
+        );
+    color: white;
+}
+
+.eyebrow {
+    margin: 0 0 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1rem;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+}
+
+.page-description {
+    max-width: 650px;
+    margin: 0.75rem 0 0;
+    line-height: 1.6;
+    opacity: 0.9;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.4rem;
+    border: 1px solid #dce3ea;
+    border-radius: 14px;
+    background-color: white;
+    box-shadow:
+        0 5px 18px rgba(15, 35, 55, 0.07);
+}
+
+.summary-label {
+    color: #5f6b76;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.summary-value {
+    color: #16324f;
+    font-size: 1.55rem;
+}
+
+.filter-panel {
+    display: grid;
+    grid-template-columns:
+        minmax(220px, 2fr)
+        minmax(180px, 1fr)
+        auto;
+    align-items: end;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid #dce3ea;
+    border-radius: 14px;
+    background-color: #f7f9fb;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.filter-field label {
+    color: #263746;
+    font-weight: 650;
+}
+
+.filter-field input,
+.filter-field select {
+    min-height: 44px;
+    padding: 0.65rem 0.8rem;
+}
+
+.filter-actions {
+    display: flex;
+    align-items: end;
+}
+
+.filter-actions button {
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+.results-summary {
+    margin: 1.25rem 0 0.8rem;
+    color: #5f6b76;
+}
+
+.workout-card-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.workout-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 190px;
+    padding: 1.3rem;
+    border: 1px solid #dce3ea;
+    border-radius: 15px;
+    background-color: white;
+    box-shadow:
+        0 4px 14px rgba(15, 35, 55, 0.06);
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.workout-card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 9px 24px rgba(15, 35, 55, 0.12);
+}
+
+.workout-card h2 {
+    margin: 0.7rem 0 1rem;
+    color: #16324f;
+    font-size: 1.35rem;
+}
+
+.module-badge {
+    display: inline-block;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background-color: #e4f1fb;
+    color: #14557f;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.workout-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.7rem;
+    border-radius: 9px;
+    background-color: #f7f9fb;
+}
+
+.detail-label {
+    color: #687580;
+    font-size: 0.78rem;
+}
+
+.detail-item strong {
+    color: #263746;
+}
+
+.workout-table-section {
+    margin-top: 2rem;
+}
+
+.workout-table-section h2 {
+    margin-bottom: 1rem;
+    color: #16324f;
+}
+
+.workout-table {
+    overflow: hidden;
+    border: 1px solid #dce3ea;
+    border-radius: 12px;
+    background-color: white;
+}
+
+.workout-table thead th {
+    padding: 0.9rem;
+    border-bottom: 2px solid #dce3ea;
+    background-color: #edf3f7;
+    color: #263746;
+}
+
+.workout-table tbody td {
+    padding: 0.9rem;
+    vertical-align: middle;
+}
+
+.empty-state,
+.loading-message {
+    padding: 3rem 1.5rem;
+    border: 1px dashed #aebbc6;
+    border-radius: 14px;
+    text-align: center;
+    background-color: #f7f9fb;
+}
+
+.empty-state h2 {
+    color: #16324f;
+}
+
+@media (max-width: 900px) {
+    .workout-card-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .filter-panel {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 650px) {
+    .workouts-page {
+        padding-top: 0.25rem;
+    }
+
+    .page-header {
+        padding: 1.4rem;
+    }
+
+    .summary-grid,
+    .workout-card-grid,
+    .filter-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-actions {
+        grid-column: auto;
+    }
+
+    .filter-actions button {
+        width: 100%;
+    }
+
+    .workout-details {
+        grid-template-columns: 1fr;
+    }
+}
