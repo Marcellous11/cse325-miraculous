@@ -68,11 +68,6 @@ h1:focus {
     --muted: #5f6b76;
 }
 
-.page {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 1rem 0 3rem;
-}
 
 .page-header {
     padding: 2rem;
