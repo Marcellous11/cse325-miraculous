@@ -1,0 +1,151 @@
+@page "/signup"
+@layout TheSevens.Components.Layout.AuthLayout
+@using System.ComponentModel.DataAnnotations
+@rendermode InteractiveServer
+
+<PageTitle>Sign Up</PageTitle>
+
+<div class="login-page">
+    <header class="login-header">
+        <a class="login-brand" href="/">TheSevens</a>
+
+        <div class="login-header-action">
+            <span>Already have an account?</span>
+            <a class="signup-outline-button" href="/login">Login</a>
+        </div>
+    </header>
+
+    <main class="login-content signup-content">
+        <EditForm Model="signupModel" OnValidSubmit="HandleSignup">
+            <DataAnnotationsValidator />
+
+            <div class="login-card signup-card">
+                <div class="login-heading">
+                    <h1>Create an Account</h1>
+                    <p>Enter your information to get started.</p>
+                </div>
+
+                <ValidationSummary class="login-validation-summary" />
+
+                <div class="signup-name-row">
+                    <div class="login-form-group">
+                        <label for="first-name">First name</label>
+
+                        <InputText id="first-name" class="login-input" autocomplete="given-name"
+                                   placeholder="First name" @bind-Value="signupModel.FirstName" />
+
+                        <ValidationMessage For="() => signupModel.FirstName" />
+                    </div>
+
+                    <div class="login-form-group">
+                        <label for="last-name">Last name</label>
+
+                        <InputText id="last-name" class="login-input" autocomplete="family-name" placeholder="Last name"
+                                   @bind-Value="signupModel.LastName" />
+
+                        <ValidationMessage For="() => signupModel.LastName" />
+                    </div>
+                </div>
+
+                <div class="login-form-group">
+                    <label for="signup-email">Email</label>
+
+                    <InputText id="signup-email" class="login-input" type="email" autocomplete="email"
+                               placeholder="name@company.com" @bind-Value="signupModel.Email" />
+
+                    <ValidationMessage For="() => signupModel.Email" />
+                </div>
+
+                <div class="login-form-group">
+                    <label for="signup-password">Password</label>
+
+                    <InputText id="signup-password" class="login-input" type="password" autocomplete="new-password"
+                               placeholder="Create a password" @bind-Value="signupModel.Password" />
+
+                    <ValidationMessage For="() => signupModel.Password" />
+                </div>
+
+                <div class="login-form-group">
+                    <label for="confirm-password">Confirm password</label>
+
+                    <InputText id="confirm-password" class="login-input" type="password" autocomplete="new-password"
+                               placeholder="Re-enter your password" @bind-Value="signupModel.ConfirmPassword" />
+
+                    <ValidationMessage For="() => signupModel.ConfirmPassword" />
+                </div>
+
+                <label class="remember-me-row signup-terms">
+                    <InputCheckbox @bind-Value="signupModel.AcceptTerms" />
+                    <span>I agree to the terms and conditions.</span>
+                </label>
+
+                <ValidationMessage For="() => signupModel.AcceptTerms" />
+
+                <button class="login-submit-button" type="submit" disabled="@isSubmitting">
+                    @(isSubmitting ? "Creating account..." : "Create Account")
+                </button>
+
+                @if (!string.IsNullOrWhiteSpace(statusMessage))
+                {
+                    <div class="login-status-message" role="status">
+                        @statusMessage
+                    </div>
+                }
+
+                <p class="login-signup-message">
+                    Already have an account?
+                    <a href="/login">Login</a>
+                </p>
+            </div>
+        </EditForm>
+    </main>
+</div>
+
+@code {
+    private readonly SignupModel signupModel = new();
+    private bool isSubmitting;
+    private string? statusMessage;
+
+    private async Task HandleSignup()
+    {
+        isSubmitting = true;
+        statusMessage = null;
+
+        await Task.Delay(500);
+
+        statusMessage =
+            "The sign-up form is working. Account storage will be connected next.";
+
+        isSubmitting = false;
+    }
+
+    private sealed class SignupModel
+    {
+        [Required(ErrorMessage = "First name is required.")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Last name is required.")]
+        public string LastName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Password is required.")]
+        [MinLength(8, ErrorMessage = "Password must contain at least 8 characters.")]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Please confirm your password.")]
+        [Compare(
+            nameof(Password),
+            ErrorMessage = "The passwords do not match.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Range(
+            typeof(bool),
+            "true",
+            "true",
+            ErrorMessage = "You must accept the terms.")]
+        public bool AcceptTerms { get; set; }
+    }
+}
