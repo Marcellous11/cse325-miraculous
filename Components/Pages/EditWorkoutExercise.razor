@@ -5,24 +5,31 @@
 @inject AppDbContext Db
 @inject NavigationManager Nav
 
-<h1>Edit Exercise</h1>
+<div class="page">
+    <header class="page-header">
+        <p class="eyebrow">Absolutely Miraculous Workouts</p>
+        <h1>Edit Exercise</h1>
+    </header>
 
-@if (item != null)
-{
-    <p>Exercise: @item.Exercise.Name</p>
+    @if (item != null)
+    {
+        <div class="card">
+            <p>Exercise: <strong>@item.Exercise.Name</strong></p>
 
-    <p>
-        <label>Reps:</label>
-        <input type="number" @bind="item.Reps" />
-    </p>
-    <p>
-        <label>Sets:</label>
-        <input type="number" @bind="item.Sets" />
-    </p>
+            <p>
+                <label>Reps:</label>
+                <input type="number" @bind="item.Reps" style="width: 80px" />
+            </p>
+            <p>
+                <label>Sets:</label>
+                <input type="number" @bind="item.Sets" style="width: 80px" />
+            </p>
 
-    <button @onclick="Save">Save</button>
-    <a href="/myworkout">Cancel</a>
-}
+            <button class="btn btn-primary" @onclick="Save">Save</button>
+            <a href="/myworkout">Cancel</a>
+        </div>
+    }
+</div>
 
 @code {
     [Parameter]

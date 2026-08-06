@@ -5,18 +5,25 @@
 @inject AppDbContext Db
 @inject NavigationManager Nav
 
-<h1>Start Workout</h1>
+<div class="page">
+    <header class="page-header">
+        <p class="eyebrow">Absolutely Miraculous Workouts</p>
+        <h1>Start Workout</h1>
+    </header>
 
-@foreach (var item in items)
-{
-    <div>
-        <input type="checkbox" @bind="checkedItems[item.Id]" />
-        @item.Exercise.Name (@item.Reps reps x @item.Sets sets)
+    <div class="card">
+        @foreach (var item in items)
+        {
+            <div class="check-row">
+                <input type="checkbox" @bind="checkedItems[item.Id]" />
+                <span>@item.Exercise.Name (@item.Reps reps x @item.Sets sets)</span>
+            </div>
+        }
+
+        <br />
+        <button class="btn btn-primary" @onclick="Finish">Finish workout</button>
     </div>
-}
-
-<br />
-<button @onclick="Finish">Finish workout</button>
+</div>
 
 @code {
     private List<WorkoutExercise> items = new List<WorkoutExercise>();

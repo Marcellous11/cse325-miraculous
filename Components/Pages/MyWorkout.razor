@@ -3,33 +3,38 @@
 @using Microsoft.EntityFrameworkCore
 @inject AppDbContext Db
 
-<h1>My Workout</h1>
+<div class="page">
+    <header class="page-header">
+        <p class="eyebrow">Absolutely Miraculous Workouts</p>
+        <h1>My Workout</h1>
+    </header>
 
-<p>
-    <a class="btn btn-primary" href="/start">Start Workout</a>
-</p>
+    <p>
+        <a class="btn btn-primary" href="/start">Start Workout</a>
+    </p>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Exercise</th>
-            <th>Reps</th>
-            <th>Sets</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in items)
-        {
+    <table class="data-table">
+        <thead>
             <tr>
-                <td>@item.Exercise.Name</td>
-                <td>@item.Reps</td>
-                <td>@item.Sets</td>
-                <td><a href="/myworkout/edit/@item.Id">Edit</a></td>
+                <th>Exercise</th>
+                <th>Reps</th>
+                <th>Sets</th>
+                <th></th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var item in items)
+            {
+                <tr>
+                    <td>@item.Exercise.Name</td>
+                    <td>@item.Reps</td>
+                    <td>@item.Sets</td>
+                    <td><a href="/myworkout/edit/@item.Id">Edit</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
 
 @code {
     private List<WorkoutExercise> items = new List<WorkoutExercise>();
