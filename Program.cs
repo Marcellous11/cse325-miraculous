@@ -36,15 +36,28 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var app = builder.Build();
 
-// Create the database table and add a couple workouts to test
+// Create the database and add some starting data
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
-    if (!db.Workouts.Any())
+    if (!db.Exercises.Any())
     {
-        db.Workouts.Add(new Workout { Name = "Push Ups" });
-        db.Workouts.Add(new Workout { Name = "Squats" });
+        var pushUps = new Exercise { Name = "Push Ups" };
+        var squats = new Exercise { Name = "Squats" };
+        var lunges = new Exercise { Name = "Lunges" };
+        var pullUps = new Exercise { Name = "Pull Ups" };
+        var sitUps = new Exercise { Name = "Sit Ups" };
+        db.Exercises.Add(pushUps);
+        db.Exercises.Add(squats);
+        db.Exercises.Add(lunges);
+        db.Exercises.Add(pullUps);
+        db.Exercises.Add(sitUps);
+
+        // A sample workout for now (later this belongs to the logged in user)
+        db.WorkoutExercises.Add(new WorkoutExercise { Exercise = pushUps, Reps = 15, Sets = 3 });
+        db.WorkoutExercises.Add(new WorkoutExercise { Exercise = squats, Reps = 20, Sets = 3 });
+
         db.SaveChanges();
     }
 }

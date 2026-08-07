@@ -1,0 +1,61 @@
+@page "/start"
+@rendermode InteractiveServer
+@using TheSevens.Data
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+<div class="page">
+    <header class="page-header">
+        <p class="eyebrow">Absolutely Miraculous Workouts</p>
+        <h1>Start Workout</h1>
+    </header>
+
+    <div class="card">
+        @foreach (var item in items)
+        {
+            <div class="check-row">
+                <input type="checkbox" @bind="checkedItems[item.Id]" />
+                <span>@item.Exercise.Name (@item.Reps reps x @item.Sets sets)</span>
+            </div>
+        }
+
+        <br />
+        <button class="btn btn-primary" @onclick="Finish">Finish workout</button>
+    </div>
+</div>
+
+@code {
+    private List<WorkoutExercise> items = new List<WorkoutExercise>();
+    private Dictionary<int, bool> checkedItems = new Dictionary<int, bool>();
+
+    protected override void OnInitialized()
+    {
+        items = Db.WorkoutExercises.Include(i => i.Exercise).OrderBy(i => i.Id).ToList();
+        foreach (var item in items)
+        {
+            checkedItems[item.Id] = false;
+        }
+    }
+
+    private void Finish()
+    {
+        // Save every checked exercise as a log entry (with a snapshot of reps/sets)
+        foreach (var item in items)
+        {
+            if (checkedItems[item.Id])
+            {
+                var log = new ExerciseLog
+                {
+                    ExerciseId = item.ExerciseId,
+                    Reps = item.Reps,
+                    Sets = item.Sets,
+                    Date = DateTime.UtcNow
+                };
+                Db.ExerciseLogs.Add(log);
+            }
+        }
+        Db.SaveChanges();
+        Nav.NavigateTo("/history");
+    }
+}
