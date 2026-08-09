@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using TheSevens.Components;
 using TheSevens.Data;
 
@@ -26,9 +27,23 @@ if (databaseUrl == null)
 }
 
 // Convert Render's postgres://user:pass@host:port/db URL to Npgsql format.
+
+
 var uri = new Uri(databaseUrl);
 var userParts = uri.UserInfo.Split(':');
 var dbPort = uri.Port == -1 ? 5432 : uri.Port;
+
+var cs = new NpgsqlConnectionStringBuilder {
+Host = uri.Host,
+Database = uri.AbsolutePath.TrimStart('/'),
+Username = Uri.UnescapeDataString(userParts[0]),
+Password = Uri.UnescapeDataString(userParts[1]),
+SslMode = SslMode.Require
+
+}
+
+
+
 var connectionString = $"Host={uri.Host};Port={dbPort};Database={uri.AbsolutePath.TrimStart('/')};Username={userParts[0]};Password={userParts[1]};SSL Mode=Require;Trust Server Certificate=true";
 
 builder.Services.AddDbContext<AppDbContext>(options =>
