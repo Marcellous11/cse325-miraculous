@@ -8,35 +8,47 @@
         <p class="eyebrow">Absolutely Miraculous Workouts</p>
         <h1>History</h1>
     </header>
+    <h3>Session</h3>
+    @foreach (Session session in logs)
+    {
+        <div>
+            <p>Start: @session.StartTime.ToString("yyyy-MM-dd HH:mm")</p>
+            <p>End: @session.EndTime</p>
+        </div>
 
-    <table class="data-table">
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Exercise</th>
-                <th>Reps</th>
-                <th>Sets</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var log in logs)
-            {
-                <tr>
-                    <td>@log.Date.ToString("yyyy-MM-dd HH:mm")</td>
-                    <td>@log.Exercise.Name</td>
-                    <td>@log.Reps</td>
-                    <td>@log.Sets</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+
+        @foreach (Workout workout in session.Workouts)
+        {
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Exercise</th>
+                        <th>Reps</th>
+                        <th>Sets</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>@workout.Exercise.Name</td>
+                        <td>@workout.Reps</td>
+                        <td>@workout.Sets</td>
+                    </tr>
+                </tbody>
+            </table>
+        }
+
+  
+
+    }
 </div>
 
 @code {
-    private List<ExerciseLog> logs = new List<ExerciseLog>();
+    private List<Session> logs = new List<Session>();
 
     protected override void OnInitialized()
     {
-        logs = Db.ExerciseLogs.Include(l => l.Exercise).OrderByDescending(l => l.Date).ToList();
+        logs = Db.Sessions.Include(l => l.Workouts).ThenInclude(w => w.Exercise).OrderByDescending(l => l.StartTime).ToList();
     }
 }

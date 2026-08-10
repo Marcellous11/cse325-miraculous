@@ -1,5 +1,8 @@
 ﻿@inherits LayoutComponentBase
 
+@using TheSevens.Data
+@inject AuthState Auth
+@inject NavigationManager Nav
 <div class="page">
     <div class="sidebar">
         <NavMenu />
@@ -7,9 +10,27 @@
 
     <main>
         <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+
+
+            <div class="nav-item px-3">
+                <div class="nav-item px-3">
+                    @if (Auth.IsLoggedIn)
+                    {
+                        <a class="nav-link" href="" @onclick="Logout" @onclick:preventDefault>
+                            <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> Log Out
+                        </a>
+                    }
+                    else
+                    {
+                        <NavLink class="nav-link" href="login">
+                            <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> Login
+                        </NavLink>
+                    }
+                </div>
+            </div>
         </div>
 
+        
         <article class="content px-4">
             @Body
         </article>
@@ -21,3 +42,19 @@
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    protected override void OnParametersSet()
+    {
+        if (!Auth.IsLoggedIn)
+        {
+            Nav.NavigateTo("/login");
+        }
+    }
+
+    private void Logout()
+    {
+        Auth.User = null;
+        Nav.NavigateTo("/login");
+    }
+}

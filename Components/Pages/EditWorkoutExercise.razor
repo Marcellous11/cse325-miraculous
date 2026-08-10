@@ -1,5 +1,4 @@
 @page "/myworkout/edit/{Id:int}"
-@rendermode InteractiveServer
 @using TheSevens.Data
 @using Microsoft.EntityFrameworkCore
 @inject AppDbContext Db
@@ -35,11 +34,11 @@
     [Parameter]
     public int Id { get; set; }
 
-    private WorkoutExercise? item;
+    private Workout? item;
 
     protected override void OnInitialized()
     {
-        item = Db.WorkoutExercises.Include(i => i.Exercise).FirstOrDefault(i => i.Id == Id);
+        item = Db.Workouts.Include(i => i.Exercise).FirstOrDefault(i => i.Id == Id);
     }
 
     private void Save()

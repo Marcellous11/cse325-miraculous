@@ -1,7 +1,15 @@
 @page "/login"
 @layout TheSevens.Components.Layout.AuthLayout
 @using System.ComponentModel.DataAnnotations
-@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Identity
+@using TheSevens.Data
+@inject NavigationManager Nav
+@inject AuthState Auth
+
+
+
+@inject AppDbContext Db
+@inject IPasswordHasher<User> Hasher
 
 <PageTitle>Login</PageTitle>
 
@@ -78,19 +86,34 @@
     private bool isSubmitting;
     private string? statusMessage;
 
+    protected override void OnInitialized()
+{
+    if (Auth.IsLoggedIn)
+    {
+        Nav.NavigateTo("/");
+    }
+}
+
     private async Task HandleLogin()
     {
-        isSubmitting = true;
         statusMessage = null;
 
-        // Temporary delay so the form behaves like it is contacting a server.
-        await Task.Delay(500);
+        var user = Db.Users.FirstOrDefault(u => u.Email == loginModel.Email);
+        if(user is null){
+            statusMessage = "Invalid email or password.";
+            return;
+        }
+        var result = Hasher.VerifyHashedPassword(user,user.PasswordHash,loginModel.Password);
+        if(result == PasswordVerificationResult.Failed){
+            statusMessage = "Invalid email or password.";
+            return;
+        }
+        statusMessage = $"Signed in as {user.FirstName}.";
 
-        statusMessage =
-            "The login form is working. Authentication will be connected when the database is available.";
-
-        isSubmitting = false;
+            Auth.User = user;
+        Nav.NavigateTo("/");
     }
+
 
     private sealed class LoginModel
     {
