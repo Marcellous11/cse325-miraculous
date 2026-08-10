@@ -1,5 +1,8 @@
 ﻿@inherits LayoutComponentBase
 @using Microsoft.AspNetCore.Components.Authorization
+@using TheSevens.Data
+@inject NavigationManager Nav
+@inject UserAuthStateProvider Auth
 
 <div class="page">
     <div class="sidebar">
@@ -10,13 +13,16 @@
         <div class="top-row px-4">
             <AuthorizeView>
                 <Authorized>
-                    <NavLink class="nav-link" href="profile">
-                        <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Profile
-                    </NavLink>
-                    <span> Hi, @context.User.Identity!.Name</span>
+                    <div class="login-header-action">
+                        <span>Hi, @context.User.Identity!.Name</span>
+                        <button class="signup-outline-button" type="button" @onclick="Logout">Log out</button>
+                    </div>
                 </Authorized>
                 <NotAuthorized>
-                    <a href="/login">Log in</a>
+                    <div class="login-header-action">
+                        <span>Already have an account?</span>
+                        <a class="signup-outline-button" href="/login">Log in</a>
+                    </div>
                 </NotAuthorized>
             </AuthorizeView>
         </div>
@@ -33,3 +39,11 @@
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    private async Task Logout()
+    {
+        await Auth.SignOutAsync();
+        Nav.NavigateTo("/", forceLoad: true);
+    }
+}

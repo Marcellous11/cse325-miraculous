@@ -2,11 +2,14 @@
 @layout TheSevens.Components.Layout.AuthLayout
 @using System.ComponentModel.DataAnnotations
 @rendermode InteractiveServer
+@using Microsoft.EntityFrameworkCore
 
 
 @using TheSevens.Data
 
 @inject AppDbContext Db
+@inject UserAuthStateProvider Auth
+@inject NavigationManager Nav
 
 
 <PageTitle>Sign Up</PageTitle>
@@ -118,21 +121,42 @@
         statusMessage = null;
 
 
+        var existingUser = Db.Users.FirstOrDefault(u => u.Email == signupModel.Email);
 
-        Db.Users.Add(new User
+        if (existingUser is not null)
         {
-            FirstName = signupModel.FirstName,
-            LastName = signupModel.LastName,
-            Email = signupModel.Email,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(signupModel.Password)
-        });
+            statusMessage = "An account with this email already exists.";
+            isSubmitting = false;
+            return;
+        } 
+        else 
+        {
+            var newUser = new User
+            {
+                FirstName = signupModel.FirstName.Trim(),
+                LastName = signupModel.LastName.Trim(),
+                Email = signupModel.Email.Trim(),
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(signupModel.Password)
+            };
 
-        await Db.SaveChangesAsync();
+            Db.Users.Add(newUser);
 
-        await Task.Delay(500);
+            try
+            {
+                await Db.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                statusMessage = "An account with this email already exists.";
+                isSubmitting = false;
+                return;
+            }
 
-        statusMessage =
-            "The sign-up form is working. Account storage will be connected next.";
+            await Auth.SignInAsync(newUser);
+            Nav.NavigateTo("/", forceLoad: false);
+
+        }
+
 
         isSubmitting = false;
     }

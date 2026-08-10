@@ -36,6 +36,16 @@ main {
         text-overflow: ellipsis;
     }
 
+    /* The auth pills space themselves via .login-header-action's gap, and the
+       underline-on-hover above would fight the pill's hover fill. */
+    .top-row ::deep .signup-outline-button {
+        margin-left: 0;
+    }
+
+    .top-row ::deep a.signup-outline-button:hover {
+        text-decoration: none;
+    }
+
 @media (max-width: 640.98px) {
     .top-row {
         justify-content: space-between;

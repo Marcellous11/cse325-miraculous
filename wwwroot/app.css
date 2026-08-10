@@ -176,6 +176,15 @@ h1:focus {
     color: #4338ca;
 }
 
+/* Same pill as the anchor version, minus the browser's default button chrome. */
+button.signup-outline-button {
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    line-height: normal;
+    cursor: pointer;
+}
+
 .login-content {
     min-height: calc(100vh - 76px);
     padding: 48px 20px;

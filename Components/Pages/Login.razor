@@ -92,9 +92,10 @@
         // Temporary delay so the form behaves like it is contacting a server.
         await Task.Delay(500);
 
-        var user = Db.Users.FirstOrDefault(u => u.Email == loginModel.Email && u.PasswordHash == loginModel.Password);
+        var user = Db.Users.FirstOrDefault(u => u.Email == loginModel.Email);
 
-        if (user == null)
+        
+        if (user is null || !BCrypt.Net.BCrypt.Verify(loginModel.Password, user.PasswordHash))
         {
             statusMessage = "Invalid email or password.";
             isSubmitting = false;
