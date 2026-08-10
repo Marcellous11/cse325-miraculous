@@ -3,6 +3,12 @@
 @using System.ComponentModel.DataAnnotations
 @rendermode InteractiveServer
 
+@using TheSevens.Data
+
+@inject AppDbContext Db
+@inject UserAuthStateProvider Auth
+@inject NavigationManager Nav
+
 <PageTitle>Login</PageTitle>
 
 <div class="login-page">
@@ -86,10 +92,23 @@
         // Temporary delay so the form behaves like it is contacting a server.
         await Task.Delay(500);
 
-        statusMessage =
-            "The login form is working. Authentication will be connected when the database is available.";
+        var user = Db.Users.FirstOrDefault(u => u.Email == loginModel.Email && u.PasswordHash == loginModel.Password);
 
-        isSubmitting = false;
+        if (user == null)
+        {
+            statusMessage = "Invalid email or password.";
+            isSubmitting = false;
+            return;
+        } else {
+            await Auth.SignInAsync(user);
+            Nav.NavigateTo("/", forceLoad: false);
+        }
+
+        
+
+
+        Console.WriteLine($"User: {user?.Email}, Password: {loginModel.Password}");
+
     }
 
     private sealed class LoginModel

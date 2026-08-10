@@ -1,0 +1,88 @@
+@page "/profile"
+
+
+@using Microsoft.AspNetCore.Components.Authorization
+@attribute [Authorize]
+
+<PageTitle>Profile</PageTitle>
+
+<HeadContent>
+    <style>
+        :root {
+            text-align: center;
+
+            
+        }
+
+        .profile-page {
+            width: 60%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+
+
+        p {
+            padding: 20px 0 10px 0;
+        }
+
+        .book {
+            margin: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+
+        .grid img {
+            display: block;
+            margin: auto;
+            padding: 25px
+        }
+
+        @* .profile-details-card {
+            background-color: #f8f9fa;
+            width: 50%;
+            border-radius: 5px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .profile-details-card img {
+            width: clamp(120px, 25vw, 200px);
+            aspect-ratio: 1 / 1;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .profile-info {
+            text-align: left;
+        } *@
+    </style>
+
+</HeadContent>
+<div class=profile-page>
+    <div class="profile-details-card">        
+        <img class="book" src="images/profile_picture.avif" alt="Profile picture" />
+        <div class="profile-info">
+            <h2>Name: @userName</h2>
+            <h3>Member Since: @memberSince</h3>
+            <p> <a href="/edit-profile">Edit Profile</a></p>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string userName = "Your Name"; // Replace with actual user name logic if needed
+    private string memberSince = "January 2023"; // Replace with actual member since logic if needed
+}

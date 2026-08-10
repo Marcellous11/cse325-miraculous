@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.EntityFrameworkCore;
 using TheSevens.Components;
 using TheSevens.Data;
@@ -33,6 +34,12 @@ var connectionString = $"Host={uri.Host};Port={dbPort};Database={uri.AbsolutePat
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
+
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddAuthorizationCore();
+builder.Services.AddScoped<UserAuthStateProvider>();
+builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
+    sp.GetRequiredService<UserAuthStateProvider>());
 
 var app = builder.Build();
 

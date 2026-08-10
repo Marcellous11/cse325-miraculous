@@ -9,6 +9,8 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<Exercise> Exercises { get; set; }
+    public DbSet<User> Users { get; set; }
     public DbSet<WorkoutExercise> WorkoutExercises { get; set; }
     public DbSet<ExerciseLog> ExerciseLogs { get; set; }
+    
 }

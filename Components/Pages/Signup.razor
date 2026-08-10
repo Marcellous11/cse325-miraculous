@@ -3,6 +3,12 @@
 @using System.ComponentModel.DataAnnotations
 @rendermode InteractiveServer
 
+
+@using TheSevens.Data
+
+@inject AppDbContext Db
+
+
 <PageTitle>Sign Up</PageTitle>
 
 <div class="login-page">
@@ -110,6 +116,18 @@
     {
         isSubmitting = true;
         statusMessage = null;
+
+
+
+        Db.Users.Add(new User
+        {
+            FirstName = signupModel.FirstName,
+            LastName = signupModel.LastName,
+            Email = signupModel.Email,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(signupModel.Password)
+        });
+
+        await Db.SaveChangesAsync();
 
         await Task.Delay(500);
 
