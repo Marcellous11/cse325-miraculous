@@ -14,6 +14,7 @@
         <div>
             <p>Start: @session.StartTime.ToString("yyyy-MM-dd HH:mm")</p>
             <p>End: @session.EndTime</p>
+            <button @onclick="()=> RemoveSession(session.Id)">Delete</button>
         </div>
 
 
@@ -49,5 +50,14 @@
     protected override void OnInitialized()
     {
         logs = Db.Sessions.Include(l => l.Workouts).ThenInclude(w => w.Exercise).OrderByDescending(l => l.StartTime).ToList();
+    }
+    private void RemoveSession(int session_id)
+    {
+        var currentSession = logs.Find((s ) => session_id == s.Id);
+
+        if(currentSession != null)
+        {   
+            logs.Remove(currentSession);
+        }
     }
 }
