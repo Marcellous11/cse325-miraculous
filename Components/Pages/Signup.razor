@@ -1,7 +1,14 @@
 @page "/signup"
 @layout TheSevens.Components.Layout.AuthLayout
 @using System.ComponentModel.DataAnnotations
-@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Identity
+@using TheSevens.Data
+@inject AuthState Auth
+
+@inject NavigationManager Nav
+@inject AppDbContext Db
+@inject IPasswordHasher<User> Hasher
+
 
 <PageTitle>Sign Up</PageTitle>
 
@@ -105,18 +112,36 @@
     private readonly SignupModel signupModel = new();
     private bool isSubmitting;
     private string? statusMessage;
-
+    protected override void OnInitialized()
+    {
+        if (Auth.IsLoggedIn)
+        {
+            Nav.NavigateTo("/");
+        }
+    }
     private async Task HandleSignup()
     {
-        isSubmitting = true;
         statusMessage = null;
 
-        await Task.Delay(500);
+        if (Db.Users.Any(u => u.Email == signupModel.Email))
+        {
+            statusMessage = "An account with that email already exists.";
+            return;
+        }
+        var user = new User
+        {
+            FirstName = signupModel.FirstName,
+            LastName = signupModel.LastName,
+            Email = signupModel.Email
+        };
+        user.PasswordHash = Hasher.HashPassword(user, signupModel.Password);
 
-        statusMessage =
-            "The sign-up form is working. Account storage will be connected next.";
+        Db.Users.Add(user);
+        Db.SaveChanges();
+        Nav.NavigateTo("/login");
 
-        isSubmitting = false;
+        statusMessage = "Account created.";
+
     }
 
     private sealed class SignupModel

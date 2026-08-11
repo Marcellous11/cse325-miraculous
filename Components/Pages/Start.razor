@@ -1,5 +1,4 @@
 @page "/start"
-@rendermode InteractiveServer
 @using TheSevens.Data
 @using Microsoft.EntityFrameworkCore
 @inject AppDbContext Db
@@ -26,12 +25,12 @@
 </div>
 
 @code {
-    private List<WorkoutExercise> items = new List<WorkoutExercise>();
+    private List<Workout> items = new List<Workout>();
     private Dictionary<int, bool> checkedItems = new Dictionary<int, bool>();
 
     protected override void OnInitialized()
     {
-        items = Db.WorkoutExercises.Include(i => i.Exercise).OrderBy(i => i.Id).ToList();
+        items = Db.Workouts.Include(i => i.Exercise).OrderBy(i => i.Id).ToList();
         foreach (var item in items)
         {
             checkedItems[item.Id] = false;
@@ -45,14 +44,13 @@
         {
             if (checkedItems[item.Id])
             {
-                var log = new ExerciseLog
+                var workout = new Workout
                 {
                     ExerciseId = item.ExerciseId,
                     Reps = item.Reps,
                     Sets = item.Sets,
-                    Date = DateTime.UtcNow
                 };
-                Db.ExerciseLogs.Add(log);
+                Db.Workouts.Add(workout);
             }
         }
         Db.SaveChanges();

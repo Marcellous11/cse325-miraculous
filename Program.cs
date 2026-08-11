@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using TheSevens.Components;
 using TheSevens.Data;
+using Microsoft.AspNetCore.Identity;
 
 // Load variables from a local .env file if it exists (ignored in production).
 if (File.Exists(".env"))
@@ -9,7 +11,8 @@ if (File.Exists(".env"))
 }
 
 var builder = WebApplication.CreateBuilder(args);
-
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<AuthState>();
 // Listen on the port Render provides (falls back to 8080 for local runs).
 var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
@@ -26,16 +29,27 @@ if (databaseUrl == null)
 }
 
 // Convert Render's postgres://user:pass@host:port/db URL to Npgsql format.
+
+
 var uri = new Uri(databaseUrl);
 var userParts = uri.UserInfo.Split(':');
 var dbPort = uri.Port == -1 ? 5432 : uri.Port;
-var connectionString = $"Host={uri.Host};Port={dbPort};Database={uri.AbsolutePath.TrimStart('/')};Username={userParts[0]};Password={userParts[1]};SSL Mode=Require;Trust Server Certificate=true";
+
+var cs = new NpgsqlConnectionStringBuilder
+{
+    Host = uri.Host,
+    Port = dbPort,
+    Database = uri.AbsolutePath.TrimStart('/'),
+    Username = Uri.UnescapeDataString(userParts[0]),
+    Password = Uri.UnescapeDataString(userParts[1]),
+    SslMode = SslMode.Require
+}.ToString();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseNpgsql(cs));
 
+builder.Services.AddCascadingAuthenticationState();
 var app = builder.Build();
-
 // Create the database and add some starting data
 using (var scope = app.Services.CreateScope())
 {
@@ -55,8 +69,7 @@ using (var scope = app.Services.CreateScope())
         db.Exercises.Add(sitUps);
 
         // A sample workout for now (later this belongs to the logged in user)
-        db.WorkoutExercises.Add(new WorkoutExercise { Exercise = pushUps, Reps = 15, Sets = 3 });
-        db.WorkoutExercises.Add(new WorkoutExercise { Exercise = squats, Reps = 20, Sets = 3 });
+
 
         db.SaveChanges();
     }

@@ -1,7 +1,9 @@
 @page "/exercises"
-@rendermode InteractiveServer
 @using TheSevens.Data
 @inject AppDbContext Db
+@inject AuthState Auth
+
+@inject NavigationManager Nav
 
 <div class="page">
     <header class="page-header">
@@ -9,36 +11,67 @@
         <h1>All Exercises</h1>
     </header>
 
-    <table class="data-table">
-        <thead>
-            <tr>
-                <th>Exercise</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var exercise in exercises)
-            {
+    @if(!Started)
+    {
+          <button @onclick="() => StartSession()">Record Now</button>
+    }
+  
+
+    @if(Started)
+    {
+    <div id="workoutmenu" >
+        <label>Start Time</label>
+        <input @bind="StartTime" type="datetime-local" />
+        <label>End Time</label>
+        <input @bind="EndTime" type="datetime-local" />
+        <table class="data-table">
+            <thead>
                 <tr>
-                    <td>@exercise.Name</td>
-                    <td>
-                        @if (addingId == exercise.Id)
-                        {
-                            <label>Reps:</label>
-                            <input type="number" @bind="reps" style="width: 60px" />
-                            <label>Sets:</label>
-                            <input type="number" @bind="sets" style="width: 60px" />
-                            <button class="btn btn-primary" @onclick="() => AddToWorkout(exercise.Id)">Add</button>
-                        }
-                        else
-                        {
-                            <button class="btn btn-outline-secondary" @onclick="() => StartAdding(exercise.Id)">+</button>
-                        }
-                    </td>
+                    <th>Exercise</th>
+                    <th></th>
                 </tr>
+            </thead>
+            <tbody>
+                @foreach (var exercise in exercises)
+                {
+                    <tr>
+                        <td>@exercise.Name</td>
+                        <td>
+                            @if (addingId == exercise.Id)
+                            {
+                                <label>Reps:</label>
+                                <input type="number" @bind="reps" style="width: 60px" />
+                                <label>Sets:</label>
+                                <input type="number" @bind="sets" style="width: 60px" />
+                                <button class="btn btn-primary" @onclick="() => AddToWorkout(exercise.Id)">Add</button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-outline-secondary" @onclick="() => StartAdding(exercise.Id)">+</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div>
+            Current Selection:
+            @foreach(var workouts in currentSession.Workouts)
+            {
+                <div>
+                     <p>@workouts.Exercise.Name</p>
+                     <p>Reps: @workouts.Reps</p>
+                     <p>Sets: @workouts.Sets</p>
+
+                </div>
+               
             }
-        </tbody>
-    </table>
+        </div>
+        <button @onclick="() => RecordSession()">Done</button>
+    </div>
+    }
+
+
 
     <p><a href="/myworkout">Go to My Workout</a></p>
 </div>
@@ -46,8 +79,13 @@
 @code {
     private List<Exercise> exercises = new List<Exercise>();
     private int? addingId;
-    private int reps = 10;
-    private int sets = 3;
+    private int reps = 0;
+    private int sets = 0;
+    private DateTime StartTime = DateTime.Now;
+    private DateTime EndTime = DateTime.Now;
+    private bool Started = false;
+
+    private Session? currentSession;
 
     protected override void OnInitialized()
     {
@@ -63,14 +101,57 @@
 
     private void AddToWorkout(int exerciseId)
     {
-        var item = new WorkoutExercise
+        if (currentSession is null)
+        {
+            return;
+        }
+
+        var workout = new Workout
         {
             ExerciseId = exerciseId,
+            Exercise = exercises.First(e => e.Id == exerciseId),
+            
             Reps = reps,
             Sets = sets
         };
-        Db.WorkoutExercises.Add(item);
-        Db.SaveChanges();
+
+        currentSession.Workouts.Add(workout);
         addingId = null;
+    }
+    private static DateTime ToUtc(DateTime value) =>
+    DateTime.SpecifyKind(value, DateTimeKind.Local).ToUniversalTime();
+   private void StartSession()
+{
+    if (!Auth.IsLoggedIn)
+    {
+        return;
+    }
+
+    Started = true;
+    currentSession = new() { UserId = Auth.User!.Id };
+}
+
+    private void RecordSession()
+    {
+        if (currentSession is null)
+        {
+            return;
+        }
+        if(currentSession.Workouts.Count == 0)
+        {
+            return;
+        }
+
+        // Read the times now, not in StartSession - the inputs live inside the
+        // menu, so they are not filled in until after Record Now is pressed.
+        currentSession.StartTime = ToUtc(StartTime);
+        currentSession.EndTime = ToUtc(EndTime);
+
+        Db.Sessions.Add(currentSession);
+        Db.SaveChanges();
+
+        Started = false;
+        currentSession = null;
+        Nav.NavigateTo("/history");
     }
 }

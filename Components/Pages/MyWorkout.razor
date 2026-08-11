@@ -9,9 +9,9 @@
         <h1>My Workout</h1>
     </header>
 
-    <p>
+    @* <p>
         <a class="btn btn-primary" href="/start">Start Workout</a>
-    </p>
+    </p> *@
 
     <table class="data-table">
         <thead>
@@ -37,10 +37,10 @@
 </div>
 
 @code {
-    private List<WorkoutExercise> items = new List<WorkoutExercise>();
+    private List<Workout> items = new List<Workout>();
 
     protected override void OnInitialized()
     {
-        items = Db.WorkoutExercises.Include(i => i.Exercise).OrderBy(i => i.Id).ToList();
+        items = Db.Workouts.Include(i => i.Exercise).OrderBy(i => i.Id).ToList();
     }
 }
